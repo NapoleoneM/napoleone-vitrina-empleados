@@ -46,7 +46,7 @@ body {
 }
 
 .brand-logo {
-    max-width: 300px;
+    max-width: min(300px, 100%);
     margin-bottom: 1rem;
     /* En un fondo blanco, el logo debe ser negro o dorado oscuro. Sin sombras pesadas. */
     height: auto;
@@ -111,6 +111,46 @@ body {
     margin-bottom: 2rem;
 }
 
+/* ERP y cuadrícula juntos, con la misma separación entre tarjetas */
+.systems {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* Tarjeta principal (Napo ERP): la misma tarjeta, más grande y con el borde marcado */
+.action-card--featured {
+    border-color: var(--border-dark);
+    padding: 4rem 2rem;
+}
+
+.card-eyebrow {
+    color: var(--text-light);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+}
+
+.action-card--featured .card-title {
+    font-size: 1.6rem;
+    letter-spacing: 0.1em;
+}
+
+.action-card--featured .card-desc {
+    font-size: 0.95rem;
+    max-width: 520px;
+}
+
+/* Si queda una tarjeta sola en la última fila, va centrada */
+@media (min-width: 600px) {
+    .action-grid > .action-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        justify-self: center;
+        width: calc((100% - 2rem) / 2);
+    }
+}
+
 /* Botones Estilo Tienda (Solid Black) */
 .btn-halo {
     display: inline-block;
@@ -149,6 +189,13 @@ body {
     color: var(--text-light);
     font-size: 0.8rem;
     margin-bottom: 0.5rem;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 2.5rem;
 }
 
 .link-underline {
