@@ -111,37 +111,6 @@ body {
     margin-bottom: 2rem;
 }
 
-/* ERP y cuadrícula juntos, con la misma separación entre tarjetas */
-.systems {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-}
-
-/* Tarjeta principal (Napo ERP): la misma tarjeta, más grande y con el borde marcado */
-.action-card--featured {
-    border-color: var(--border-dark);
-    padding: 4rem 2rem;
-}
-
-.card-eyebrow {
-    color: var(--text-light);
-    font-size: 0.75rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    margin-bottom: 0.75rem;
-}
-
-.action-card--featured .card-title {
-    font-size: 1.6rem;
-    letter-spacing: 0.1em;
-}
-
-.action-card--featured .card-desc {
-    font-size: 0.95rem;
-    max-width: 520px;
-}
-
 /* Si queda una tarjeta sola en la última fila, va centrada */
 @media (min-width: 600px) {
     .action-grid > .action-card:last-child:nth-child(odd) {
