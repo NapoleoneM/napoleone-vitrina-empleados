@@ -39,31 +39,39 @@ revisar() {
 }
 
 echo "Rangos de Colombia: $(grep -c ' 1;$' "$LISTA")  ·  IP de prueba de Colombia: $IP_CO"
-revisar "Colombia ve el portal"                   "$IP_CO"     /                 200
-revisar "Colombia: ruta inventada da 404"         "$IP_CO"     /.env             404
-revisar "Afuera no ve el portal"                  "$IP_AFUERA" /                 403
-revisar "Afuera no ve index.html"                 "$IP_AFUERA" /index.html       403
-revisar "Afuera: ruta inventada también bloqueada" "$IP_AFUERA" /.env             403
-revisar "Afuera ve el estilo de la página de aviso" "$IP_AFUERA" /css/main.css    200
-revisar "Afuera ve robots.txt"                    "$IP_AFUERA" /robots.txt       200
-revisar "La página de aviso no se abre directo"   "$IP_CO"     /acceso-restringido.html 404
+revisar "Colombia: portada"                    "$IP_CO"     /             200
+revisar "Colombia: ruta inventada"             "$IP_CO"     /.env         404
+revisar "Afuera: portada, sin error"           "$IP_AFUERA" /             200
+revisar "Afuera: ruta inventada, igual que acá" "$IP_AFUERA" /.env         404
+revisar "Afuera: estilo de la página"          "$IP_AFUERA" /css/main.css 200
+revisar "Afuera: robots.txt"                   "$IP_AFUERA" /robots.txt   200
+revisar "La página de marca no se abre directo" "$IP_CO"     /inicio.html  404
+revisar "Tampoco desde afuera"                 "$IP_AFUERA" /inicio.html  404
 
-# El 403 debe traer la página de aviso, no la de nginx. wget no muestra el
-# cuerpo de un error: se pide con curl o, si no está, con una petición directa.
-cuerpo_afuera() {
-    if command -v curl >/dev/null 2>&1; then
-        curl -s -H "X-Forwarded-For: $IP_AFUERA" http://127.0.0.1/
+# Las dos portadas responden 200: lo que las distingue es el contenido. La de
+# afuera no puede traer el nombre ni la dirección de ningún sistema.
+PISTAS='erp\.|calculadora\.|flows\.|miestilo\.|auditoriachatcenter|inventariolocal|Portal Operativo|restringid|ubicaci'
+revisar_contenido() {
+    # $1 = descripción, $2 = IP, $3 = ruta, $4 = "portal" o "marca"
+    cuerpo=$(wget -q -O - --header "X-Forwarded-For: $2" "http://127.0.0.1$3" 2>/dev/null)
+    if [ -z "$cuerpo" ]; then
+        obtenido=vacio
+    elif echo "$cuerpo" | grep -qiE "$PISTAS"; then
+        obtenido=portal
     else
-        printf 'GET / HTTP/1.0\r\nHost: localhost\r\nX-Forwarded-For: %s\r\n\r\n' "$IP_AFUERA" \
-            | nc 127.0.0.1 80
+        obtenido=marca
+    fi
+    if [ "$obtenido" = "$4" ]; then
+        echo "  OK     $1 → $obtenido"
+    else
+        echo "  FALLA  $1 → $obtenido (se esperaba $4)"
+        FALLAS=$((FALLAS + 1))
     fi
 }
-if cuerpo_afuera | grep -q 'Acceso restringido'; then
-    echo "  OK     Afuera ve la página de acceso restringido"
-else
-    echo "  FALLA  Afuera no ve la página de acceso restringido"
-    FALLAS=$((FALLAS + 1))
-fi
+revisar_contenido "Colombia ve el portal"              "$IP_CO"     /             portal
+revisar_contenido "Afuera ve solo la página de marca"  "$IP_AFUERA" /             marca
+revisar_contenido "Afuera, pidiendo index.html"        "$IP_AFUERA" /index.html   marca
+revisar_contenido "El JS no trae pistas"               "$IP_AFUERA" /js/main.js   marca
 
 nginx -s quit
 if [ "$FALLAS" -eq 0 ]; then
